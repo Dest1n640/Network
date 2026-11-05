@@ -1,0 +1,13 @@
+name: monit-lab
+services:
+  nginx-monit:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:8180:80"
+    depends_on:
+      - mailpit
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    ports:
+      - "127.0.0.1:8025:8025"

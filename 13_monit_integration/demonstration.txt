@@ -1,0 +1,25 @@
+UTC: 2026-11-04T15:29:02.587709+00:00
+Control file syntax OK
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+Письмо принято SMTP-сервером для admin@localhost
+Ручное письмо доставлено: {"ID": "XagKycHWKUqJyjKUEKqQ4v", "MessageID": "T9iRqvEn6mfdtWrCCFMhZK@mailpit", "Read": false, "From": {"Name": "", "Address": "monit@localhost"}, "To": [{"Name": "", "Address": "admin@localhost"}], "Cc": null, "Bcc": null, "ReplyTo": [], "Subject": "Manual notification test", "Created": "2026-11-04T15:29:09.602Z", "Username": "", "Tags": [], "Size": 597, "Attachments": 0, "Snippet": "Ручная проверка отправки уведомлений администратору."}
+PID nginx до остановки: 18
+2026/11/04 15:29:09 [notice] 21#21: signal process started
+PID nginx после восстановления: 23
+HTTP nginx после восстановления: 200 OK
+Лог Monit после остановки:
+[2026-11-04T15:29:12+0000] error    : 'nginx' process is not running
+[2026-11-04T15:29:12+0000] info     : 'nginx' trying to restart
+[2026-11-04T15:29:12+0000] info     : 'nginx' start: '/usr/sbin/nginx'
+[2026-11-04T15:29:18+0000] info     : 'nginx' process is running with pid 23
+
+Автоматическое письмо: {"ID": "KuZrvz4qYGovM8khksvZNG", "MessageID": "1793806152.5965d42028c4b8d3@4b2d766c7a91", "Read": false, "From": {"Name": "", "Address": "monit@localhost"}, "To": [{"Name": "", "Address": "admin@localhost"}], "Cc": null, "Bcc": null, "ReplyTo": [], "Subject": "Monit: nginx — Does not exist", "Created": "2026-11-04T15:29:12.9Z", "Username": "", "Tags": [], "Size": 706, "Attachments": 0, "Snippet": "Host: 4b2d766c7a91 Service: nginx Date: Wed, 04 Nov 2026 15:29:12 Action: restart Description: process is not running"}
+Текст автоматического письма:
+Host: 4b2d766c7a91
+             Service: nginx
+             Date: Wed, 04 Nov 2026 15:29:12
+             Action: restart
+             Description: process is not running
+
+PASS: nginx восстановлен Monit, ручное и автоматическое письма доставлены

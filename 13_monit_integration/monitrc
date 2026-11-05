@@ -1,0 +1,28 @@
+set daemon 5
+set log /var/log/monit.log
+set pidfile /run/monit.pid
+set idfile /var/lib/monit/id
+set statefile /var/lib/monit/state
+set eventqueue basedir /var/lib/monit/events slots 100
+
+set mailserver mailpit port 1025
+set alert admin@localhost
+set mail-format {
+    from: monit@localhost
+    subject: Monit: $SERVICE — $EVENT
+    message: Host: $HOST
+             Service: $SERVICE
+             Date: $DATE
+             Action: $ACTION
+             Description: $DESCRIPTION
+}
+
+set httpd port 2812 and
+    use address 127.0.0.1
+    allow localhost
+
+check process nginx with pidfile /run/nginx.pid
+    start program = "/usr/sbin/nginx"
+    stop program = "/usr/sbin/nginx -s quit"
+    if does not exist then restart
+    if failed host 127.0.0.1 port 80 protocol http then restart
