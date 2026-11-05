@@ -1,0 +1,11 @@
+{
+  "urls": 1320869,
+  "https_hostnames": 234175,
+  "second_level_com": 9001,
+  "checked_unique_domains": 20,
+  "rdap_status_counts": {
+    "registered": 15,
+    "not_found": 5
+  },
+  "manual_registrar_check": "not_completed_browser_unavailable"
+}
