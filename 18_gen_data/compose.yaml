@@ -1,0 +1,30 @@
+name: gen-data-lab
+
+services:
+  mysql:
+    image: mysql:8.0
+    platform: ${MYSQL_PLATFORM:-}
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_USER: generator
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" -e "SELECT 1 FROM movie_lab.movies LIMIT 0"']
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  php:
+    build: .
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
