@@ -1,0 +1,78 @@
+name: zabbix-lab
+
+x-db-credentials: &db-credentials
+  MYSQL_DATABASE: zabbix
+  MYSQL_USER: zabbix
+  MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+
+x-zabbix-db: &zabbix-db
+  <<: *db-credentials
+  DB_SERVER_HOST: mysql
+
+services:
+  mysql:
+    image: mysql:8.0
+    platform: ${MYSQL_PLATFORM:-}
+    restart: unless-stopped
+    # Schema import creates triggers using the dedicated Zabbix database user.
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_bin, --skip-log-bin]
+    environment:
+      <<: *db-credentials
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  server-db-init:
+    image: &server-image zabbix/zabbix-server-mysql:ubuntu-7.0-latest
+    init: true
+    command: [init_db_only]
+    environment: *zabbix-db
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  zabbix-server:
+    image: *server-image
+    init: true
+    restart: unless-stopped
+    environment: *zabbix-db
+    depends_on:
+      server-db-init:
+        condition: service_completed_successfully
+
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-mysql:ubuntu-7.0-latest
+    restart: unless-stopped
+    environment:
+      <<: *zabbix-db
+      ZBX_SERVER_HOST: zabbix-server
+      PHP_TZ: Asia/Irkutsk
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - zabbix-server
+
+  zabbix-agent:
+    image: zabbix/zabbix-agent:ubuntu-7.0-latest
+    init: true
+    restart: unless-stopped
+    # The built-in "Zabbix server" host polls its agent at 127.0.0.1.
+    network_mode: service:zabbix-server
+    environment:
+      ZBX_HOSTNAME: Zabbix server
+      ZBX_SERVER_HOST: 127.0.0.1
+      ZBX_LISTENIP: 127.0.0.1
+      ZBX_ACTIVE_ALLOW: "false"
+    depends_on:
+      zabbix-server:
+        condition: service_started
+        restart: true
+
+volumes:
+  mysql-data:
